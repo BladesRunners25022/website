@@ -34,18 +34,17 @@ cd website
 python -m venv .venv
 # Windows: .venv\Scripts\activate    macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
-mkdocs serve
+python web/build.py
+python -m http.server -d _site 8000
 ```
 
-The site is served at <http://127.0.0.1:8000> and reloads on every change.
+The site is served at <http://127.0.0.1:8000>. Run `python web/build.py` again after each change and reload the page.
 
 ### File layout
 
 ```text
 docs/
   fr/                     French version (default language)
-    index.md              site home page
-    equipe.md, robot.md, soutenir.md
     kb/                   knowledge base
       index.md
       contribuer.md
@@ -53,14 +52,18 @@ docs/
       code/…
       outreach/
   en/                     English version, same file names
-  assets/                 logo, images, stylesheet (shared by both languages)
-overrides/                theme templates (home page, footer)
-mkdocs.yml                navigation, theme, reference SDK version
+  assets/images/          logo and partner logos
+web/
+  index.src.html          the page: layout, styles, settings (SITE) and routing
+  js/content.js           texts of the Home, Team, Robot and Support pages (EN + FR)
+  js/                     mascot, robot workshop, code lab, tour, sound and effects
+  build_kb.py             turns docs/*/kb into the site's guides (list of pages, SDK version)
+  build.py                assembles everything into _site/
 ```
 
 - One page = one Markdown file in `docs/fr/kb/`, with **the same name** in `docs/en/kb/`. If a translation is missing, the French page is shown instead.
-- Add the page to `nav` in `mkdocs.yml`, and its English title to `nav_translations`.
-- CI builds with `mkdocs build --strict`: a broken link fails the pull request. Check with the same command locally.
+- Add the page to `PAGES` in `web/build_kb.py`, and to `KBORDER` and the guides menu in `web/js/content.js`.
+- CI runs `python web/build.py` on every pull request: if it fails, the pull request fails. Check with the same command locally.
 
 ## Writing rules
 
@@ -72,15 +75,10 @@ mkdocs.yml                navigation, theme, reference SDK version
 
 ## New SDK release
 
-The reference version shown in the footer is defined once, in `mkdocs.yml`:
+The reference version shown at the bottom of each guide is defined once, in `web/build_kb.py`:
 
-```yaml
-extra:
-  sdk:
-    version: "12.0"
-    season: "2026-27"
-    gradle: "9.1"
-    agp: "8.13.2"
+```python
+data['sdk'] = {'version': '12.0', 'season': '2026-27', 'gradle': '9.1', 'agp': '8.13.2'}
 ```
 
 For each new SDK, update it in the same pull request as the affected pages (search `docs/` for version numbers).

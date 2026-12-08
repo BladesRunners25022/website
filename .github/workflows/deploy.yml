@@ -26,12 +26,12 @@ jobs:
           python-version: "3.12"
           cache: pip
       - run: pip install -r requirements.txt
-      # --strict : un lien cassé ou une page hors navigation fait échouer le build (et donc la PR).
-      - run: mkdocs build --strict
+      # Assemble la page, les scripts et la base de connaissances (docs/*/kb) dans _site/.
+      - run: python web/build.py
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name != 'pull_request'
         with:
-          path: site
+          path: _site
 
   deploy:
     if: github.event_name != 'pull_request'

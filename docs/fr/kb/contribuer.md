@@ -34,18 +34,17 @@ cd website
 python -m venv .venv
 # Windows : .venv\Scripts\activate    macOS/Linux : source .venv/bin/activate
 pip install -r requirements.txt
-mkdocs serve
+python web/build.py
+python -m http.server -d _site 8000
 ```
 
-Le site s'affiche sur <http://127.0.0.1:8000> et se recharge à chaque modification.
+Le site s'affiche sur <http://127.0.0.1:8000>. Relancez `python web/build.py` après chaque modification, puis rechargez la page.
 
 ### Organisation des fichiers
 
 ```text
 docs/
   fr/                     version française (langue par défaut)
-    index.md              accueil du site
-    equipe.md, robot.md, soutenir.md
     kb/                   base de connaissances
       index.md
       contribuer.md
@@ -53,14 +52,18 @@ docs/
       code/…
       outreach/
   en/                     version anglaise, mêmes noms de fichiers
-  assets/                 logo, images, feuille de style (communs aux deux langues)
-overrides/                gabarits du thème (accueil, pied de page)
-mkdocs.yml                navigation, thème, version du SDK de référence
+  assets/images/          logo et logos des partenaires
+web/
+  index.src.html          la page : mise en page, styles, réglages (SITE) et navigation
+  js/content.js           textes des pages Accueil, Équipe, Robot et Nous soutenir (FR + EN)
+  js/                     mascotte, atelier robot, labo de code, visite, son et effets
+  build_kb.py             transforme docs/*/kb en guides du site (liste des pages, version du SDK)
+  build.py                assemble le tout dans _site/
 ```
 
 - Une page = un fichier Markdown dans `docs/fr/kb/`, avec **le même nom** dans `docs/en/kb/`. Si la traduction manque, la page française est affichée à la place.
-- Ajoutez la page dans `nav` de `mkdocs.yml`, et son titre anglais dans `nav_translations`.
-- Le build en CI utilise `mkdocs build --strict` : un lien cassé fait échouer la pull request. Vérifiez avec la même commande en local.
+- Ajoutez la page dans `PAGES` de `web/build_kb.py`, et dans `KBORDER` et le menu des guides de `web/js/content.js`.
+- La CI lance `python web/build.py` à chaque pull request : s'il échoue, la pull request échoue. Vérifiez avec la même commande en local.
 
 ## Règles de rédaction
 
@@ -72,15 +75,10 @@ mkdocs.yml                navigation, thème, version du SDK de référence
 
 ## Nouvelle version du SDK
 
-La version de référence affichée en pied de page est définie une seule fois, dans `mkdocs.yml` :
+La version de référence affichée en bas de chaque guide est définie une seule fois, dans `web/build_kb.py` :
 
-```yaml
-extra:
-  sdk:
-    version: "12.0"
-    season: "2026-27"
-    gradle: "9.1"
-    agp: "8.13.2"
+```python
+data['sdk'] = {'version': '12.0', 'season': '2026-27', 'gradle': '9.1', 'agp': '8.13.2'}
 ```
 
 À chaque nouveau SDK, mettez-la à jour dans la même pull request que les pages concernées (recherchez les numéros de version dans `docs/`).

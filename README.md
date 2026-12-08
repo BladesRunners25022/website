@@ -6,11 +6,12 @@ Site publié : https://bladesrunners25022.github.io/website/
 
 ```bash
 pip install -r requirements.txt
-mkdocs serve          # aperçu local sur http://127.0.0.1:8000/website/
-mkdocs build --strict # même vérification que la CI
+python web/build.py                    # construit _site/ (même commande que la CI)
+python -m http.server -d _site 8000    # aperçu local sur http://localhost:8000
 ```
 
-- Pages : `docs/fr/` et `docs/en/` (mêmes noms de fichiers).
-- Identité visuelle : `docs/assets/stylesheets/blades.css` (couleurs du logo en haut du fichier), logo dans `docs/assets/images/`.
-- Accueil : textes du bandeau dans le front matter de `docs/*/index.md`, gabarit `overrides/home.html`.
-- Pour contribuer à la base de connaissances : page « Contribuer » du site (`docs/fr/kb/contribuer.md`).
+- Réglages de l'équipe (nom, numéro, contact, partenaires, réseaux, photos, statistiques, prochain match, FAQ) : objet `SITE` en haut du script de `web/index.src.html`. Les champs vides affichent des emplacements « à compléter ».
+- Textes des pages Accueil, Équipe, Robot et Nous soutenir : `web/js/content.js` (FR + EN).
+- Base de connaissances : `docs/fr/kb/` et `docs/en/kb/` (mêmes noms de fichiers), convertie par `web/build_kb.py`. Pour contribuer : page « Contribuer » du site (`docs/fr/kb/contribuer.md`).
+- Images (logo, partenaires) : `docs/assets/images/`, copiées par `web/build.py`.
+- Le site tient en une page (`_site/index.html`) : navigation par ancres (`#team`, `#kb`, `#kb-github-equipe`…).
